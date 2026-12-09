@@ -9,6 +9,51 @@ polls for the result with exponential backoff. The agent never implements pollin
 
 ## How it works
 
+```mermaid
+flowchart LR
+  subgraph ACTORS["Actors"]
+    AG["AI agents<br/>MCP tool call"]:::root
+    RC["Services<br/>REST submit + poll"]:::root
+  end
+
+  subgraph SRV["async-mcp-server · FastAPI"]
+    AUTH["Bearer-token auth"]:::s4
+    TOOLS["MCP tools + REST routes<br/>one tool per provider"]:::s1
+    POLL["Poll loop<br/>exponential backoff"]:::s1
+    WK["Background worker<br/>claims jobs"]:::s3
+  end
+
+  subgraph PROV["Providers"]
+    LP["local_process<br/>reference"]:::s6
+    TM["trademe_rentals<br/>Trade Me API"]:::s6
+  end
+
+  PG[("PostgreSQL<br/>requests + pgqueuer queue<br/>pg_trgm suburbs")]:::s2
+  TMAPI["Trade Me API<br/>OAuth 1.0a"]:::root
+  NR["New Relic APM<br/>+ structlog"]:::s5
+
+  AG --> AUTH
+  RC --> AUTH
+  AUTH --> TOOLS
+  TOOLS -- "store request + enqueue" --> PG
+  TOOLS --> POLL
+  POLL -- "read status" --> PG
+  PG -- "claim job" --> WK
+  WK --> LP
+  WK --> TM
+  TM --> TMAPI
+  WK -- "terminal state" --> PG
+  TOOLS -. "traces" .-> NR
+
+  classDef root fill:#52525b,stroke:#a1a1aa,color:#ffffff
+  classDef s1 fill:#c64601,stroke:#960f00,color:#ffffff
+  classDef s2 fill:#02845a,stroke:#005b34,color:#ffffff
+  classDef s3 fill:#1f6fcc,stroke:#00449e,color:#ffffff
+  classDef s4 fill:#9e6a00,stroke:#734200,color:#ffffff
+  classDef s5 fill:#b34c76,stroke:#85204e,color:#ffffff
+  classDef s6 fill:#018301,stroke:#005900,color:#ffffff
+```
+
 1. The agent calls a tool (one per provider) with its input.
 2. The server validates the input, stores a `Request`, enqueues a job on a PostgreSQL
    queue ([pgqueuer](https://github.com/janbjorge/pgqueuer)) and gets a `request_id`.
