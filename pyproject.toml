@@ -1,0 +1,37 @@
+[project]
+name = "async-mcp-server"
+version = "0.1.0"
+description = "Async MCP Server"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "alembic==1.20.1",
+    "asyncpg==0.32.0",
+    "fastapi==0.166.0",
+    "fastmcp==4.2.7",
+    "greenlet==3.5.6",
+    "httpx==0.29.0",
+    "newrelic",
+    "pgqueuer==2.3.1",
+    "pydantic-settings==2.16.4",
+    "sqlalchemy==2.1.10",
+    "structlog==26.1.0",
+    "tenacity==9.2.1",
+    "uvicorn==0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "black",
+    "isort",
+    "pyclean",
+    "pylint",
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "tox",
+]
+
+[tool.isort]
+# Keep isort and black from fighting over multiline import formatting.
+profile = "black"

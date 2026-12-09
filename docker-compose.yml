@@ -1,0 +1,64 @@
+# Local / single-host stack: Postgres + the async MCP server.
+#
+#   docker compose up --build
+#
+# The app runs migrations on startup (advisory-locked) and serves the MCP
+# surface at http://localhost:8000/mcp and REST at http://localhost:8000.
+# Values here are safe local-dev defaults; override secrets via the shell
+# environment or a compose override file for anything beyond local use.
+
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: async_mcp_server_user
+      POSTGRES_PASSWORD: async_mcp_server_password
+      POSTGRES_DB: async_mcp_server_db
+    ports:
+      - "5432:5432"
+    # Postgres 18+ images store data in a major-version subdirectory, so the
+    # persistent mount goes at /var/lib/postgresql (not /var/lib/postgresql/data).
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U async_mcp_server_user -d async_mcp_server_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: async-mcp-server:local
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      logging_is_debug_mode: "True"
+      logging_is_json_format: "False"
+      new_relic_enabled: "False"
+      mcp_server_name: "async-local-mcp-server"
+      mcp_server_port: "8000"
+      # Local-dev access key — override for anything shared.
+      mcp_server_access_key: "local-dev-access-key"
+      # Note the host is the compose service name `db`, not localhost.
+      db_connection_string: "postgresql+asyncpg://async_mcp_server_user:async_mcp_server_password@db:5432/async_mcp_server_db"
+      # trademe_rentals also needs trademe_consumer_key / trademe_consumer_secret
+      # and its localities loaded (make ingest); see the README.
+      provider_types: '["local_process"]'
+      provider_settings: '{"local_process": {"worker_count": 1, "concurrency": 1, "pool_min_size": 1, "pool_max_size": 3, "sleep": 5}}'
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+volumes:
+  pgdata:

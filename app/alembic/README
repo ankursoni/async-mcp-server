@@ -1,0 +1,15 @@
+Generic single-database configuration with an async dbapi.
+
+```sh
+# create new migration script comparing with local pgsql database
+alembic -c app/alembic/alembic.ini revision --autogenerate -m"initial version"
+
+# upgrade to latest version
+alembic -c app/alembic/alembic.ini upgrade head
+
+# downgrade one version
+alembic -c app/alembic/alembic.ini downgrade -1
+
+# downgrade to base version
+alembic -c app/alembic/alembic.ini downgrade base
+```

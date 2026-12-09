@@ -1,0 +1,32 @@
+# Build metadata
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+
+# Virtualenvs / caches
+.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets / local env
+.env
+.env.*
+.envrc
+
+# Editor / tooling
+.vscode/
+Makefile
+
+# Not needed in the runtime image
+infra/
+tests/
+scripts/
+
+# Docs (keep README.md — referenced by pyproject metadata)
+*.md
+!README.md

@@ -1,0 +1,7 @@
+black
+isort
+pyclean
+pylint
+pytest
+pytest-asyncio
+pytest-cov

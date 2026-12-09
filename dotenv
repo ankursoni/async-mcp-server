@@ -1,0 +1,27 @@
+logging_is_debug_mode=True
+logging_is_json_format=False
+
+new_relic_enabled=True
+new_relic_license_key="<redacted>"
+new_relic_app_name="async-local-mcp-server"
+
+retry_max_total_duration_seconds=60
+retry_max_attempts=10
+retry_initial_delay_seconds=1
+retry_max_delay_seconds=10
+retry_exponential_base=2.0
+
+mcp_server_name="async-local-mcp-server"
+mcp_server_port=8000
+mcp_server_access_key="<redacted>"
+
+db_connection_string="postgresql+asyncpg://async_mcp_server_user:async_mcp_server_password@localhost:5432/async_mcp_server_db"
+
+provider_types='["local_process", "trademe_rentals"]'
+provider_settings='{"local_process": {"worker_count": 1, "concurrency": 1, "pool_min_size": 1, "pool_max_size": 3, "sleep": 5}, "trademe_rentals": {"worker_count": 1, "concurrency": 1, "pool_min_size": 1, "pool_max_size": 3, "page_size": 100, "max_pages_per_run": 5}}'
+
+
+# Trade Me API (sandbox): https://developer.trademe.co.nz/api-overview/sandbox-environment
+trademe_api_base_url=https://api.tmsandbox.co.nz/v1
+trademe_consumer_key=<redacted>
+trademe_consumer_secret=<redacted>
